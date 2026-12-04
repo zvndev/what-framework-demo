@@ -1,5 +1,5 @@
-import { mount, signal } from 'what-framework';
-import { Router, Link, defineRoutes, navigate, route } from 'what-framework/router';
+import { mount } from 'what-framework';
+import { Router, Link, defineRoutes } from 'what-framework/router';
 import { Home } from './pages/Home.jsx';
 import { Reactivity } from './pages/Reactivity.jsx';
 import { TodoApp } from './pages/TodoApp.jsx';

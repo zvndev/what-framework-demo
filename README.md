@@ -22,11 +22,14 @@ npm run dev
 
 Open http://localhost:5173
 
+Use Node.js 20 or newer. To verify the production build locally, run
+`npm ci`, `npm run build`, and `npm run preview`.
+
 ## Stack
 
-- **What Framework 0.5.1** — Signals, components, fine-grained reactivity
+- **What Framework 0.15.0** — Signals, components, fine-grained reactivity
+- **What Compiler 0.15.0** — Compiles JSX and tracks signal reads in templates
 - **Vite** — Dev server and build tool
-- **JSX** — Classic transform with `h()` / `Fragment`
 
 ## How It Works
 
@@ -41,7 +44,7 @@ function Counter() {
 
   return (
     <div>
-      <p>{() => `Count: ${count()}, Doubled: ${doubled()}`}</p>
+      <p>{`Count: ${count()}, Doubled: ${doubled()}`}</p>
       <button onclick={() => count(count() + 1)}>+</button>
     </div>
   );
@@ -53,6 +56,6 @@ mount(<Counter />, '#app');
 Key differences from React:
 - `signal()` instead of `useState` — read with `sig()`, write with `sig(newVal)`
 - Event handlers are **lowercase**: `onclick`, not `onClick`
-- Reactive text needs `{() => expression}` wrapper
+- The compiler tracks signal reads in JSX expressions
 - No dependency arrays — effects auto-track signals
 - No `useCallback`/`useMemo` needed

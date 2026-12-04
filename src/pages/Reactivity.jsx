@@ -1,4 +1,4 @@
-import { signal, computed, effect, batch, useRef, untrack } from 'what-framework';
+import { signal, computed, effect, batch, useRef, untrack, onCleanup } from 'what-framework';
 
 export function Reactivity() {
   // --- Signals ---
@@ -45,6 +45,8 @@ export function Reactivity() {
   const elapsed = signal(0);
   const timerRef = useRef(null);
   const running = signal(false);
+
+  onCleanup(() => clearInterval(timerRef.current));
 
   function toggleTimer() {
     if (running()) {

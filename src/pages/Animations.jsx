@@ -56,10 +56,10 @@ function SpringDemo() {
       <h2>Spring Physics</h2>
       <p>Click the box or buttons to trigger spring animations.</p>
       <div class="animation-stage">
-        <div class="spring-box" ref={boxRef}
+        <button type="button" class="spring-box" ref={boxRef}
           onclick={() => { setScale(1.5); setTimeout(() => setScale(1), 150); }}>
           Click me
-        </div>
+        </button>
       </div>
       <div class="btn-group">
         <button class="btn" onclick={() => setX(xTarget - 100)}>Left</button>

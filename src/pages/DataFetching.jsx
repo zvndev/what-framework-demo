@@ -1,4 +1,4 @@
-import { signal } from 'what-framework';
+import { signal, onCleanup } from 'what-framework';
 
 function UserCard({ user }) {
   return (
@@ -24,30 +24,46 @@ function UserCard({ user }) {
 }
 
 function GithubSearch() {
-  const query = signal('');
   const result = signal(null);
   const searching = signal(false);
   const searchError = signal(null);
   let debounceTimer;
+  let pendingRequest;
 
-  function search(username) {
+  function cancelSearch() {
     clearTimeout(debounceTimer);
-    if (!username.trim()) {
+    pendingRequest?.abort();
+  }
+
+  onCleanup(cancelSearch);
+
+  function search(value) {
+    cancelSearch();
+    const username = value.trim();
+    searching(false);
+    searchError(null);
+    if (!username) {
       result(null);
       return;
     }
     debounceTimer = setTimeout(async () => {
+      const request = new AbortController();
+      pendingRequest = request;
       searching(true);
-      searchError(null);
       try {
-        const res = await fetch(`https://api.github.com/users/${username}`);
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+          signal: request.signal,
+        });
         if (!res.ok) throw new Error(`User "${username}" not found`);
-        result(await res.json());
+        const user = await res.json();
+        if (!request.signal.aborted) result(user);
       } catch (err) {
+        if (request.signal.aborted) return;
         searchError(err.message);
         result(null);
       } finally {
-        searching(false);
+        if (pendingRequest === request) pendingRequest = undefined;
+        if (!request.signal.aborted) searching(false);
       }
     }, 400);
   }
@@ -60,7 +76,7 @@ function GithubSearch() {
         type="text"
         class="input"
         placeholder="Search GitHub users..."
-        oninput={(e) => { query(e.target.value); search(e.target.value); }}
+        oninput={(e) => search(e.target.value)}
       />
       {searching() ? <p class="loading">Searching...</p> : null}
       {searchError() ? <p class="error">{searchError()}</p> : null}
