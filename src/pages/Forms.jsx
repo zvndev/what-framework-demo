@@ -3,34 +3,40 @@ import { signal, computed } from 'what-framework';
 export function Forms() {
   const name = signal('');
   const email = signal('');
+  const emailMismatch = signal(false);
   const role = signal('developer');
   const agree = signal(false);
+  const attempted = signal(false);
   const submitted = signal(null);
   const minNameLength = 2;
 
-  const isValid = computed(() => {
-    return name().trim().length >= minNameLength
-      && email().includes('@')
-      && agree();
-  });
-
   const errors = computed(() => {
     const e = {};
-    if (name().length > 0 && name().trim().length < minNameLength) e.name = `Name must be at least ${minNameLength} characters`;
-    if (email().length > 0 && !email().includes('@')) e.email = 'Enter a valid email';
-    if (!agree() && (name() || email())) e.agree = 'You must agree to the terms';
+    if ((attempted() || name()) && name().trim().length < minNameLength) {
+      e.name = `Name must be at least ${minNameLength} characters`;
+    }
+    if ((attempted() && !email()) || emailMismatch()) e.email = 'Enter a valid email';
+    if (!agree() && (attempted() || name() || email())) e.agree = 'You must agree to the terms';
     return e;
   });
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!isValid()) return;
+    const form = e.currentTarget;
+    attempted(true);
+    const firstInvalid = Object.keys(errors())[0];
+    if (firstInvalid) {
+      requestAnimationFrame(() => form.elements.namedItem(firstInvalid)?.focus());
+      return;
+    }
     submitted({ name: name(), email: email(), role: role() });
+    attempted(false);
     name('');
     email('');
+    emailMismatch(false);
     role('developer');
     agree(false);
-    e.target.reset();
+    form.reset();
   }
 
   // Dynamic fields demo
@@ -59,29 +65,40 @@ export function Forms() {
         <h2>Registration Form</h2>
         <p>Real-time validation with computed signals. No form library needed.</p>
 
-        <form onsubmit={handleSubmit} class="form">
+        <form onsubmit={handleSubmit} class="form" novalidate>
           <div class="form-group">
             <label for="registration-name">Name</label>
             <input
               id="registration-name"
+              name="name"
               type="text"
               class="input"
               placeholder="Your name"
+              required
+              aria-invalid={errors().name ? 'true' : undefined}
+              aria-describedby={errors().name ? 'registration-name-error' : undefined}
               oninput={(e) => name(e.target.value)}
             />
-            {errors().name ? <span class="field-error">{errors().name}</span> : null}
+            {errors().name ? <span id="registration-name-error" class="field-error">{errors().name}</span> : null}
           </div>
 
           <div class="form-group">
             <label for="registration-email">Email</label>
             <input
               id="registration-email"
+              name="email"
               type="email"
               class="input"
               placeholder="you@example.com"
-              oninput={(e) => email(e.target.value)}
+              required
+              aria-invalid={errors().email ? 'true' : undefined}
+              aria-describedby={errors().email ? 'registration-email-error' : undefined}
+              oninput={(e) => {
+                email(e.target.value);
+                emailMismatch(e.target.validity.typeMismatch);
+              }}
             />
-            {errors().email ? <span class="field-error">{errors().email}</span> : null}
+            {errors().email ? <span id="registration-email-error" class="field-error">{errors().email}</span> : null}
           </div>
 
           <div class="form-group">
@@ -98,20 +115,18 @@ export function Forms() {
             <label class="checkbox-label">
               <input
                 type="checkbox"
+                name="agree"
+                required
+                aria-invalid={errors().agree ? 'true' : undefined}
+                aria-describedby={errors().agree ? 'registration-agree-error' : undefined}
                 onchange={(e) => agree(e.target.checked)}
               />
               I agree to the terms
             </label>
-            {errors().agree ? <span class="field-error">{errors().agree}</span> : null}
+            {errors().agree ? <span id="registration-agree-error" class="field-error">{errors().agree}</span> : null}
           </div>
 
-          <button
-            type="submit"
-            class="btn btn-primary"
-            disabled={!isValid()}
-          >
-            Submit
-          </button>
+          <button type="submit" class="btn btn-primary">Submit</button>
         </form>
 
         {submitted() ? (
