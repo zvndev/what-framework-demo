@@ -1,8 +1,12 @@
-import { signal, computed, effect, useRef, untrack } from 'what-framework';
+import { signal, effect, useRef, untrack } from 'what-framework';
 
-function AnimatedNumber({ value, label, prefix = '', suffix = '', color = 'var(--primary)' }) {
+function AnimatedNumber({ value, label, prefix = '', suffix = '', color = 'var(--primary)', decimals = 0 }) {
   const displayed = signal(0);
   const rafRef = useRef(null);
+  const formatter = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
 
   effect(() => {
     const target = value();
@@ -16,7 +20,7 @@ function AnimatedNumber({ value, label, prefix = '', suffix = '', color = 'var(-
     function tick(now) {
       const t = Math.min((now - startTime) / duration, 1);
       const ease = 1 - Math.pow(1 - t, 3);
-      displayed(Math.round(start + (target - start) * ease));
+      displayed(start + (target - start) * ease);
       if (t < 1) rafRef.current = requestAnimationFrame(tick);
     }
 
@@ -26,7 +30,7 @@ function AnimatedNumber({ value, label, prefix = '', suffix = '', color = 'var(-
   return (
     <div class="stat-card" style={`--accent: ${color}`}>
       <div class="stat-value">
-        {() => `${prefix}${displayed().toLocaleString()}${suffix}`}
+        {() => `${prefix}${formatter.format(displayed())}${suffix}`}
       </div>
       <div class="stat-label">{label}</div>
     </div>
@@ -99,7 +103,7 @@ export function Dashboard() {
         <AnimatedNumber value={users} label="Total Users" color="#8b5cf6" />
         <AnimatedNumber value={revenue} label="Revenue" prefix="$" color="#22c55e" />
         <AnimatedNumber value={requests} label="API Requests" color="#3b82f6" />
-        <AnimatedNumber value={uptime} label="Uptime" suffix="%" color="#f59e0b" />
+        <AnimatedNumber value={uptime} label="Uptime" suffix="%" color="#f59e0b" decimals={2} />
       </div>
 
       <div class="btn-group">

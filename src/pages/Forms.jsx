@@ -6,16 +6,17 @@ export function Forms() {
   const role = signal('developer');
   const agree = signal(false);
   const submitted = signal(null);
+  const minNameLength = 2;
 
   const isValid = computed(() => {
-    return name().trim().length > 0
+    return name().trim().length >= minNameLength
       && email().includes('@')
       && agree();
   });
 
   const errors = computed(() => {
     const e = {};
-    if (name().length > 0 && name().trim().length < 2) e.name = 'Name must be at least 2 characters';
+    if (name().length > 0 && name().trim().length < minNameLength) e.name = `Name must be at least ${minNameLength} characters`;
     if (email().length > 0 && !email().includes('@')) e.email = 'Enter a valid email';
     if (!agree() && (name() || email())) e.agree = 'You must agree to the terms';
     return e;
@@ -60,8 +61,9 @@ export function Forms() {
 
         <form onsubmit={handleSubmit} class="form">
           <div class="form-group">
-            <label>Name</label>
+            <label for="registration-name">Name</label>
             <input
+              id="registration-name"
               type="text"
               class="input"
               placeholder="Your name"
@@ -71,8 +73,9 @@ export function Forms() {
           </div>
 
           <div class="form-group">
-            <label>Email</label>
+            <label for="registration-email">Email</label>
             <input
+              id="registration-email"
               type="email"
               class="input"
               placeholder="you@example.com"
@@ -82,8 +85,8 @@ export function Forms() {
           </div>
 
           <div class="form-group">
-            <label>Role</label>
-            <select class="input" onchange={(e) => role(e.target.value)}>
+            <label for="registration-role">Role</label>
+            <select id="registration-role" class="input" onchange={(e) => role(e.target.value)}>
               <option value="developer">Developer</option>
               <option value="designer">Designer</option>
               <option value="manager">Manager</option>

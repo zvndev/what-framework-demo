@@ -512,6 +512,7 @@ code {
   width: 80px;
   height: 80px;
   background: var(--primary);
+  border: 0;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -897,7 +898,7 @@ code {
 
 /* Responsive */
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .nav {
     flex-direction: column;
     gap: 8px;
@@ -907,12 +908,18 @@ code {
     flex-wrap: wrap;
     justify-content: center;
   }
+}
 
+@media (max-width: 640px) {
   .feature-grid {
     grid-template-columns: 1fr;
   }
 
   .hero h1 {
     font-size: 28px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
   }
 }

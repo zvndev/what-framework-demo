@@ -9,10 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "what-framework": "^0.5.1"
+    "what-framework": "0.15.0"
   },
   "devDependencies": {
     "vite": "^6.0.0",
-    "what-compiler": "^0.5.1"
+    "what-compiler": "0.15.0"
   }
 }

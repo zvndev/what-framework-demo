@@ -90,27 +90,23 @@ export function Theme() {
       <h1>Theme Switcher</h1>
       <p class="subtitle">Live CSS variable updates via signals — no page reload, no re-render</p>
 
-      {() => {
-        const key = current();
-        return (
-          <div class="palette-grid">
-            {Object.entries(PALETTES).map(([k, p]) => (
-              <button
-                class={`palette-btn ${key === k ? 'palette-active' : ''}`}
-                style={`--p-bg: ${p.bg}; --p-primary: ${p.primary}; --p-border: ${p.border}; --p-text: ${p.text}`}
-                onclick={() => current(k)}
-              >
-                <div class="palette-preview">
-                  <div class="palette-dot" style={`background: ${p.primary}`} />
-                  <div class="palette-dot" style={`background: ${p.accent}`} />
-                  <div class="palette-dot" style={`background: ${p.muted}`} />
-                </div>
-                <span class="palette-name">{p.label}</span>
-              </button>
-            ))}
-          </div>
-        );
-      }}
+      <div class="palette-grid">
+        {Object.entries(PALETTES).map(([k, p]) => (
+          <button
+            class={`palette-btn ${current() === k ? 'palette-active' : ''}`}
+            aria-pressed={current() === k}
+            style={`--p-bg: ${p.bg}; --p-primary: ${p.primary}; --p-border: ${p.border}; --p-text: ${p.text}`}
+            onclick={() => current(k)}
+          >
+            <div class="palette-preview">
+              <div class="palette-dot" style={`background: ${p.primary}`} />
+              <div class="palette-dot" style={`background: ${p.accent}`} />
+              <div class="palette-dot" style={`background: ${p.muted}`} />
+            </div>
+            <span class="palette-name">{p.label}</span>
+          </button>
+        ))}
+      </div>
 
       {() => <PreviewCard palette={palette()} />}
 
