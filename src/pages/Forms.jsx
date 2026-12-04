@@ -43,13 +43,25 @@ export function Forms() {
   const fields = signal([{ id: 1, value: '' }]);
   let fieldId = 2;
 
-  function addField() {
-    fields([...fields(), { id: fieldId++, value: '' }]);
+  function focusField(id) {
+    requestAnimationFrame(() => document.getElementById(`dynamic-field-${id}`)?.focus());
   }
 
-  function removeField(id) {
-    const list = fields().filter(f => f.id !== id);
-    fields(list.length ? list : [{ id: fieldId++, value: '' }]);
+  function addField() {
+    const field = { id: fieldId++, value: '' };
+    fields([...fields(), field]);
+    focusField(field.id);
+  }
+
+  function removeField(id, event) {
+    const row = event.currentTarget.closest('.field-row');
+    const recoverFocus = row.contains(document.activeElement);
+    const previous = fields();
+    const index = previous.findIndex(field => field.id === id);
+    const remaining = previous.filter(field => field.id !== id);
+    if (!remaining.length) remaining.push({ id: fieldId++, value: '' });
+    fields(remaining);
+    if (recoverFocus) focusField(remaining[Math.min(index, remaining.length - 1)].id);
   }
 
   function updateField(id, value) {
@@ -65,7 +77,7 @@ export function Forms() {
         <h2>Registration Form</h2>
         <p>Real-time validation with computed signals. No form library needed.</p>
 
-        <form onsubmit={handleSubmit} class="form" novalidate>
+        <form onsubmit={handleSubmit} oninput={() => submitted(null)} class="form" novalidate>
           <div class="form-group">
             <label for="registration-name">Name</label>
             <input
@@ -129,6 +141,9 @@ export function Forms() {
           <button type="submit" class="btn btn-primary">Submit</button>
         </form>
 
+        <div class="visually-hidden" role="status" aria-atomic="true">
+          {submitted() ? 'Registration submitted successfully.' : ''}
+        </div>
         {submitted() ? (
           <div class="success-message">
             {`Submitted: ${JSON.stringify(submitted())}`}
@@ -144,12 +159,20 @@ export function Forms() {
           {fields().map(field => (
             <div class="field-row" key={field.id}>
               <input
+                id={`dynamic-field-${field.id}`}
                 type="text"
                 class="input"
                 placeholder={`Field #${field.id}`}
+                aria-label={`Field #${field.id}`}
                 oninput={(e) => updateField(field.id, e.target.value)}
               />
-              <button class="btn-icon" onclick={() => removeField(field.id)} title="Remove">
+              <button
+                type="button"
+                class="btn-icon"
+                onclick={(e) => removeField(field.id, e)}
+                title={`Remove field #${field.id}`}
+                aria-label={`Remove field #${field.id}`}
+              >
                 x
               </button>
             </div>
