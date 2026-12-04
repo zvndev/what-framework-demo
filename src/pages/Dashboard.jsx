@@ -3,10 +3,6 @@ import { signal, effect, useRef, untrack } from 'what-framework';
 function AnimatedNumber({ value, label, prefix = '', suffix = '', color = 'var(--primary)', decimals = 0 }) {
   const displayed = signal(0);
   const rafRef = useRef(null);
-  const formatter = new Intl.NumberFormat(undefined, {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
 
   effect(() => {
     const target = value();
@@ -30,7 +26,10 @@ function AnimatedNumber({ value, label, prefix = '', suffix = '', color = 'var(-
   return (
     <div class="stat-card" style={`--accent: ${color}`}>
       <div class="stat-value">
-        {() => `${prefix}${formatter.format(displayed())}${suffix}`}
+        {() => `${prefix}${displayed().toLocaleString(undefined, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        })}${suffix}`}
       </div>
       <div class="stat-label">{label}</div>
     </div>
