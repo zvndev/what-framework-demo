@@ -27,8 +27,8 @@ Use Node.js 20 or newer. To verify the production build locally, run
 
 ## Stack
 
-- **What Framework 0.15.0** — Signals, components, fine-grained reactivity
-- **What Compiler 0.15.0** — Compiles JSX and tracks signal reads in templates
+- **What Framework 0.15.1** — Signals, components, fine-grained reactivity
+- **What Compiler 0.15.1** — Compiles JSX and tracks signal reads in templates
 - **Vite** — Dev server and build tool
 
 ## How It Works
